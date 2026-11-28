@@ -13,7 +13,7 @@ Regenerate:
 ```bash
 uv sync
 uv run bakken panel
-uv run bakken production      # needs data/combinedfile.csv
+uv run bakken production
 uv run bakken sweet-spot      # needs uv sync --extra map
 uv run bakken workbook        # needs data/*.xlsx and uv sync --extra dev
 ```

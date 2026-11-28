@@ -4,6 +4,8 @@ Companion code for [`article.md`](article.md). Identifies high-performing Bakken
 
 Published: 2025-02-12 · [Medium article](https://medium.com/@kyle-t-jones/sweet-spot-analysis-in-north-dakota-oil-and-gas-production-5358580431e9)
 
+Data: [North Dakota map snapshots](https://github.com/kylejones200/datasets/tree/main/oil-gas/nd-production-map-snapshots) and [well-month sample](https://github.com/kylejones200/datasets/tree/main/oil-gas/nd-production-well-sample) in kylejones200/datasets, built from the NDIC monthly production reports.
+
 ## Business context
 
 Sweet spot analysis is an approach in oil and gas exploration that identifies areas with sustained high production potential. By understanding where wells perform best over time, operators can optimize future drilling locations, improve recovery rates, and enhance economic returns. Production varies significantly based on geology, completion techniques, and operational decisions across basins.
@@ -17,7 +19,7 @@ I compiled well-level production data from the North Dakota Monthly Production R
 ```
 ├── article.md
 ├── config.yaml          # data paths, panel settings, output dirs
-├── data/                # input CSV/XLSX (not committed — see data/README.md)
+├── data/                # optional local workbook (not committed — see data/README.md)
 ├── output/              # generated figures, tables, GIFs (gitignored)
 ├── src/bakken_sweet_spot/
 ├── notebooks/           # legacy Jupyter exports
@@ -31,14 +33,14 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12+.
 
 ```bash
 uv sync
-# Place north_dakota_production.csv in data/ (see data/README.md)
+# North Dakota data loads from kylejones200/datasets (see data/README.md)
 
 uv run bakken panel          # panel OLS + figures + animation
 uv run bakken sweet-spot     # cumulative heatmap GIF (needs map extra)
 uv sync --extra map
 uv run bakken sweet-spot
 
-uv run bakken production     # KDE + scaled production table (needs combinedfile.csv)
+uv run bakken production     # KDE + scaled production table
 uv run bakken workbook       # merge Excel workbook (needs .xlsx + openpyxl)
 uv sync --extra dev
 uv run bakken workbook
