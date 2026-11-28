@@ -1,4 +1,4 @@
-"""Exploratory spatial and time-series plots from combined production CSV."""
+"""Exploratory spatial and time-series plots from the North Dakota well sample."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
-from bakken_sweet_spot.config import data_path, figures_dir, section, tables_dir
-from bakken_sweet_spot.data_io import load_combined_csv
+from bakken_sweet_spot.config import figures_dir, section, tables_dir
+from bakken_sweet_spot.data_io import load_production_from_config
 from bakken_sweet_spot.production import export_production_table, merge_well_stats, summarize_wells
 
 
@@ -49,7 +49,7 @@ def run_production_exploration(config: dict[str, Any]) -> dict[str, Path]:
     oil_col = prod_cfg.get("oil_col", "Oil")
     lat_col = prod_cfg.get("lat_col", "Lat")
     long_col = prod_cfg.get("long_col", "Long")
-    df = load_combined_csv(data_path(config, "combined_csv"))
+    df = load_production_from_config(config)
     stats = summarize_wells(df, name_col=name_col, value_col=oil_col)
     enriched = merge_well_stats(df, stats, name_col=name_col)
     fig_root = figures_dir(config)

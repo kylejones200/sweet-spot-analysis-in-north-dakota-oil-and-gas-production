@@ -1,4 +1,4 @@
-"""Load production CSVs and the Bakken well workbook."""
+"""Load North Dakota production extracts and the Bakken well workbook."""
 
 from __future__ import annotations
 
@@ -7,29 +7,19 @@ from typing import Any
 
 import pandas as pd
 
-from bakken_sweet_spot.config import data_path
+from bakken_sweet_spot.config import data_source
 
 
-def load_production_csv(path: Path) -> pd.DataFrame:
-    """Load North Dakota monthly production data."""
-    if not path.exists():
-        msg = f"Production file not found: {path}"
-        raise FileNotFoundError(msg)
-    df = pd.read_csv(path)
+def load_production(source: str | Path) -> pd.DataFrame:
+    """Load a North Dakota production extract (Parquet, local path or URL)."""
+    df = pd.read_parquet(source)
     if "ReportDate" in df.columns:
         df["ReportDate"] = pd.to_datetime(df["ReportDate"])
     return df
 
 
 def load_production_from_config(config: dict[str, Any]) -> pd.DataFrame:
-    return load_production_csv(data_path(config, "production_csv"))
-
-
-def load_combined_csv(path: Path) -> pd.DataFrame:
-    if not path.exists():
-        msg = f"Combined production file not found: {path}"
-        raise FileNotFoundError(msg)
-    return pd.read_csv(path)
+    return load_production(data_source(config, "well_sample"))
 
 
 def load_workbook(path: Path) -> pd.ExcelFile:

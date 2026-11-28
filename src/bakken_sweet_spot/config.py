@@ -31,6 +31,14 @@ def data_path(config: dict[str, Any], key: str) -> Path:
     return resolve_project_path(data[key])
 
 
+def data_source(config: dict[str, Any], key: str) -> str | Path:
+    """Like data_path, but URLs are returned unchanged."""
+    value = section(config, "data").get(key)
+    if isinstance(value, str) and "://" in value:
+        return value
+    return data_path(config, key)
+
+
 def output_root(config: dict[str, Any]) -> Path:
     output = section(config, "output")
     root = resolve_project_path(output.get("root", "output"))

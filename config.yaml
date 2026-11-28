@@ -1,10 +1,11 @@
 # Paths are relative to the repository root unless absolute.
 
 data:
-  # North Dakota Monthly Production Report (merged wells × months)
-  production_csv: data/north_dakota_production.csv
-  # Optional: legacy combined export used in exploratory heatmap notebook
-  combined_csv: data/combinedfile.csv
+  # North Dakota extracts in kylejones200/datasets, built from the NDIC monthly production reports.
+  # Every reporting well each January from 2016 plus the latest month, with cumulative oil
+  map_snapshots: https://raw.githubusercontent.com/kylejones200/datasets/main/oil-gas/nd-production-map-snapshots/nd_map_snapshots.parquet
+  # Well-month panel for a fixed sample of 500 Bakken wells from 2016-01
+  well_sample: https://raw.githubusercontent.com/kylejones200/datasets/main/oil-gas/nd-production-well-sample/nd_well_sample.parquet
   # Optional: Bakken 2018 Excel Well Workbook (IHS / state export)
   workbook_xlsx: data/Bakken2018_Excel_Well_Workbook.xlsx
 
@@ -30,5 +31,6 @@ production:
 
 sweet_spot:
   source_file_col: Source_File
+  well_col: API_WELLNO
   animation_duration_ms: 200
   figure_dpi: 150

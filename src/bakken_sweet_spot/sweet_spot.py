@@ -8,8 +8,8 @@ from typing import Any
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from bakken_sweet_spot.config import animations_dir, data_path, figures_dir, section
-from bakken_sweet_spot.data_io import load_production_csv, parse_source_file_dates
+from bakken_sweet_spot.config import animations_dir, data_source, figures_dir, section
+from bakken_sweet_spot.data_io import load_production, parse_source_file_dates
 
 
 def prepare_sweet_spot_frame(
@@ -21,7 +21,7 @@ def prepare_sweet_spot_frame(
     lat_col: str = "Lat",
     long_col: str = "Long",
 ) -> pd.DataFrame:
-    """Parse dates, coerce numerics, and compute cumulative oil by well."""
+    """Parse dates, coerce numerics, and compute cumulative oil by well unless already present."""
     if source_col in df.columns:
         frame = parse_source_file_dates(df, source_col)
     elif "ReportDate" in df.columns:
@@ -35,6 +35,10 @@ def prepare_sweet_spot_frame(
         if col in frame.columns:
             frame[col] = pd.to_numeric(frame[col], errors="coerce")
 
+    if "Cumulative_Oil" in frame.columns:
+        return frame[[well_col, "Date", oil_col, "Cumulative_Oil", lat_col, long_col]].dropna(
+            subset=[lat_col, long_col]
+        )
     frame = frame[[well_col, "Date", oil_col, lat_col, long_col]].dropna(subset=[lat_col, long_col])
     frame["Cumulative_Oil"] = frame.groupby(well_col, observed=False)[oil_col].cumsum()
     return frame
@@ -110,15 +114,15 @@ def build_cumulative_heatmap_gif(
 
 
 def run_sweet_spot_pipeline(config: dict[str, Any]) -> dict[str, Path]:
-    """Build cumulative production animation from configured production CSV."""
+    """Build cumulative production animation from the configured map snapshots."""
     sweet_cfg = section(config, "sweet_spot")
     prod_cfg = section(config, "production")
-    path = data_path(config, "production_csv")
-    raw = load_production_csv(path)
+    well_col = sweet_cfg.get("well_col", prod_cfg.get("well_name_col", "WellName"))
+    raw = load_production(data_source(config, "map_snapshots"))
     frame = prepare_sweet_spot_frame(
         raw,
         source_col=sweet_cfg.get("source_file_col", "Source_File"),
-        well_col=prod_cfg.get("well_name_col", "WellName"),
+        well_col=well_col,
         oil_col=prod_cfg.get("oil_col", "Oil"),
         lat_col=prod_cfg.get("lat_col", "Lat"),
         long_col=prod_cfg.get("long_col", "Long"),
@@ -127,7 +131,7 @@ def run_sweet_spot_pipeline(config: dict[str, Any]) -> dict[str, Path]:
     return {
         "cumulative_gif": build_cumulative_heatmap_gif(
             frame,
-            well_col=prod_cfg.get("well_name_col", "WellName"),
+            well_col=well_col,
             lat_col=prod_cfg.get("lat_col", "Lat"),
             long_col=prod_cfg.get("long_col", "Long"),
             frames_dir=figures_dir(config) / "heatmap_frames",
